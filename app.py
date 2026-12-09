@@ -104,7 +104,7 @@ def _bcit_response_headers(response):
     if started is not None:
         elapsed_ms = max(0.0, (time.perf_counter() - started) * 1000.0)
         response.headers["Server-Timing"] = f"app;dur={elapsed_ms:.1f}"
-        response.headers["X-BCIT-Response-Time-Ms"] = f"{elapsed_ms:.1f}"
+        response.headers["X-TTIS-Response-Time-Ms"] = f"{elapsed_ms:.1f}"
     return response
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
@@ -121,150 +121,10 @@ ALLOWED_MIMES = {"image/jpeg", "image/png", "image/webp"}
 # ---------------------------------------------------------------------------
 
 COURSES = [
-    {
-        "name": "ADCA",
-        "fee": 8000,
-        "duration": "12 Months",
-        "topics": [
-            "Computer Fundamentals and Operating Systems",
-            "MS Word, Excel and PowerPoint",
-            "Advanced Excel and Database Management",
-            "Programming Fundamentals, HTML and CSS",
-            "Accounting Software and Practical Projects",
-        ],
-    },
-    {
-        "name": "DCA",
-        "fee": 4000,
-        "duration": "6 Months",
-        "topics": [
-            "Computer Fundamentals and Windows",
-            "MS Word, Excel and PowerPoint",
-            "Internet, Email and Networking Basics",
-            "Database Fundamentals",
-            "Typing Practice and Practical Projects",
-        ],
-    },
-    {
-        "name": "DFA",
-        "fee": 6000,
-        "duration": "6 Months",
-        "topics": [
-            "Financial Accounting Fundamentals",
-            "Journal, Ledger and Trial Balance",
-            "Profit and Loss Account and Balance Sheet",
-            "Tally, GST and Inventory Management",
-            "Payroll and Excel Accounting Reports",
-        ],
-    },
-    {
-        "name": "PGDCA",
-        "fee": 15000,
-        "duration": "2 Years",
-        "topics": [
-            "Programming Concepts and Problem Solving",
-            "C/C++ or Python Fundamentals",
-            "Database Management and SQL",
-            "Data Structures and Software Engineering",
-            "Networking, Web Development and Project Work",
-        ],
-    },
-    {
-        "name": "DTP",
-        "fee": 4000,
-        "duration": "3 Months",
-        "topics": [
-            "Desktop Publishing Fundamentals",
-            "Hindi and English Typing",
-            "Page Layout and Document Formatting",
-            "CorelDRAW and Photoshop Basics",
-            "Poster, Banner, Brochure and Print Design",
-        ],
-    },
-    {
-        "name": "BCC",
-        "fee": 2000,
-        "duration": "2 Months",
-        "topics": [
-            "Computer Basics, Starting and Shutting Down",
-            "Keyboard and Mouse Operations",
-            "Notepad, WordPad and File Management",
-            "Internet Search and YouTube Basics",
-            "Basic Typing and File Saving",
-        ],
-    },
-    {
-        "name": "CCA",
-        "fee": 8000,
-        "duration": "6 Months",
-        "topics": [
-            "Input/Output Devices, CPU and Memory",
-            "Windows OS, Files and Folders",
-            "Paint, Notepad and File Management",
-            "MS Word Letters and Basic Excel Tables",
-            "Google Search and Email",
-        ],
-    },
-    {
-        "name": "CIC",
-        "fee": 8000,
-        "duration": "6 Months",
-        "topics": [
-            "History and Generations of Computers",
-            "Information Technology Basics",
-            "Windows and File Management",
-            "MS Word and PowerPoint",
-            "Internet Browsing and Social Media Safety",
-        ],
-    },
-    {
-        "name": "CIT",
-        "fee": 6000,
-        "duration": "6 Months",
-        "topics": [
-            "Information Technology Fundamentals",
-            "Windows, Linux and DOS Basics",
-            "Advanced MS Word, Excel and PowerPoint",
-            "Web Browsing and Cyber Security",
-            "Database Basics: MS Access or SQL",
-        ],
-    },
-    {
-        "name": "COA",
-        "fee": 6000,
-        "duration": "6 Months",
-        "topics": [
-            "Office Automation Concepts",
-            "Word: Mail Merge, Letters and Official Notices",
-            "Excel: Salary Sheets and Formulas",
-            "PowerPoint Office Presentations",
-            "Printer, Scanner and PDF Operations",
-        ],
-    },
-    {
-        "name": "CDOE",
-        "fee": 3000,
-        "duration": "3 Months",
-        "topics": [
-            "Hindi Typing: Kruti Dev and Mangal",
-            "English Typing Speed and Accuracy",
-            "Excel Data Entry and Record Management",
-            "Sorting, Filtering and Data Validation",
-            "Keyboard Shortcuts and Google Sheets",
-        ],
-    },
-    {
-        "name": "CCC",
-        "fee": 12000,
-        "duration": "2 Months",
-        "topics": [
-            "Computer and GUI-Based Operating Systems",
-            "Word Processing, Spreadsheets and Presentations",
-            "Internet, WWW, Email and Social Networking",
-            "Digital Payments, UPI and E-Governance",
-            "Cyber Security and Future Skills",
-        ],
-    },
+    {"name": "JCB Operator", "fee": 0, "duration": "Contact institute", "topics": ["JCB controls and operating procedures", "Site safety and machine inspection", "Excavation and loading practice", "Basic machine maintenance"]},
+    {"name": "Car Driving", "fee": 0, "duration": "Contact institute", "topics": ["Vehicle controls and road signs", "Driving practice and manoeuvring", "Traffic rules and road safety", "Basic vehicle checks"]},
+    {"name": "Arc & Argon Welder", "fee": 0, "duration": "Contact institute", "topics": ["Welding safety and PPE", "Arc welding techniques", "Argon/TIG welding fundamentals", "Joint preparation and practical work"]},
+    {"name": "Mobile Repair Technician", "fee": 0, "duration": "Contact institute", "topics": ["Mobile phone components", "Hardware fault diagnosis", "Screen and battery replacement", "Software troubleshooting and servicing"]},
 ]
 
 COURSE_NAMES = {course["name"] for course in COURSES}
@@ -451,14 +311,14 @@ def health():
 
         return jsonify(
             ok=True,
-            service="BCIT Flask API",
+            service="TTIS Flask API",
             database="D1 connected"
         )
     except Exception:
         app.logger.exception("D1 health check failed")
         return jsonify(
             ok=False,
-            service="BCIT Flask API",
+            service="TTIS Flask API",
             database="unavailable"
         ), 503
 
@@ -528,10 +388,10 @@ def payment_qr():
 
     params = urllib.parse.urlencode({
         "pa": upi_id,
-        "pn": "Bajrang Computer Institute of Technology",
+        "pn": "Technical Training Institute Sathi",
         "am": "500.00",
         "cu": "INR",
-        "tn": "BCIT Admission Fee",
+        "tn": "TTIS Admission Fee",
     })
 
     uri = "upi://pay?" + params
@@ -775,7 +635,7 @@ def admission_payment_status(status_token):
 def verify_admission_payment(admission_id):
     with get_db() as conn:
         row = conn.execute(
-            "SELECT id FROM admissions WHERE id = ?",
+            "SELECT id, payment_reference FROM admissions WHERE id = ?",
             (admission_id,),
         ).fetchone()
 
@@ -790,6 +650,23 @@ def verify_admission_payment(admission_id):
             """,
             (admission_id,),
         )
+
+        # Keep the Student Dashboard fee history in sync. The student portal
+        # reads fee_payments.status, while the admission screen reads
+        # admissions.payment_status. Match only this admission's original UPI
+        # transaction so later course-fee payments are not changed.
+        if row["payment_reference"]:
+            conn.execute(
+                """
+                UPDATE fee_payments
+                SET status = 'verified',
+                    verified_at = COALESCE(verified_at, CURRENT_TIMESTAMP)
+                WHERE admission_id = ?
+                  AND mode = 'upi'
+                  AND reference = ?
+                """,
+                (admission_id, row["payment_reference"]),
+            )
 
         row = conn.execute(
             "SELECT receipt_token FROM admissions WHERE id = ?",
@@ -827,10 +704,13 @@ def update_admission_payment_status(admission_id):
     stored_status = (
         "paid" if requested_status == "verified" else "pending"
     )
+    portal_payment_status = (
+        "verified" if requested_status == "verified" else "pending"
+    )
 
     with get_db() as conn:
         row = conn.execute(
-            "SELECT id, receipt_token FROM admissions WHERE id = ?",
+            "SELECT id, receipt_token, payment_reference FROM admissions WHERE id = ?",
             (admission_id,),
         ).fetchone()
 
@@ -855,11 +735,35 @@ def update_admission_payment_status(admission_id):
                 (stored_status, admission_id),
             )
 
+        # Mirror the admin-selected state into the exact original UPI payment
+        # record used by /api/student/me. Reset verified_at when set back to
+        # pending; do not touch unrelated fee payments for this student.
+        if row["payment_reference"]:
+            conn.execute(
+                """
+                UPDATE fee_payments
+                SET status = ?,
+                    verified_at = CASE
+                        WHEN ? = 'verified' THEN COALESCE(verified_at, CURRENT_TIMESTAMP)
+                        ELSE NULL
+                    END
+                WHERE admission_id = ?
+                  AND mode = 'upi'
+                  AND reference = ?
+                """,
+                (
+                    portal_payment_status,
+                    portal_payment_status,
+                    admission_id,
+                    row["payment_reference"],
+                ),
+            )
+
     return jsonify(
         message="Payment status updated.",
         id=admission_id,
         payment_status=stored_status,
-        status="verified" if stored_status == "paid" else "pending",
+        status=portal_payment_status,
         receipt_url=(
             f"/api/receipt/{token}.pdf"
             if stored_status == "paid" and token else None
@@ -1005,7 +909,7 @@ def download_receipt(token):
         8, fill=0, stroke=1
     )
 
-    # Circular BCIT logo
+    # Circular TTIS logo
     logo_x = left + 28
     logo_y = height - 70
 
@@ -1018,12 +922,12 @@ def download_receipt(token):
 
     pdf.setFillColorRGB(*white)
     pdf.setFont("Helvetica-Bold", 13)
-    pdf.drawCentredString(logo_x, logo_y + 3, "BCIT")
+    pdf.drawCentredString(logo_x, logo_y + 3, "TTIS")
 
     pdf.setFillColorRGB(*red)
     pdf.setFont("Helvetica-Bold", 4.7)
     pdf.drawCentredString(
-        logo_x, logo_y - 7, "COMPUTER INSTITUTE"
+        logo_x, logo_y - 7, "SKILL TRAINING INSTITUTE"
     )
 
     # Institute heading
@@ -1034,7 +938,7 @@ def download_receipt(token):
     pdf.drawString(
         title_x,
         height - 48,
-        "BAJRANG COMPUTER INSTITUTE OF TECHNOLOGY"
+        "TECHNICAL TRAINING INSTITUTE SATHI"
     )
 
     pdf.setFillColorRGB(*grey)
@@ -1049,7 +953,7 @@ def download_receipt(token):
     pdf.drawString(
         title_x,
         height - 81,
-        "Registration: Emax/en/92566"
+        "Address: Bihar West Champaran Sathi Naumi Chowk (845449)"
     )
 
     pdf.setStrokeColorRGB(*orange)
@@ -1300,7 +1204,7 @@ def download_receipt(token):
     text(
         left + 2,
         27,
-        "Contact: +91 9708750305 | bcitcomputer.445@gmail.com",
+        "Contact: +91 9123142480 | technicalinstitutesathi123@gmail.com",
         7,
         False,
         navy
@@ -1309,7 +1213,7 @@ def download_receipt(token):
     pdf.setFont("Helvetica", 7)
     pdf.setFillColorRGB(*grey)
     pdf.drawRightString(
-        right - 2, 27, "BCIT | Admission Receipt"
+        right - 2, 27, "TTIS | Admission Receipt"
     )
 
     pdf.showPage()
@@ -1320,7 +1224,7 @@ def download_receipt(token):
         buffer,
         mimetype="application/pdf",
         as_attachment=True,
-        download_name=f"BCIT_Admission_Receipt_{row['id']}.pdf",
+        download_name=f"TTIS_Admission_Receipt_{row['id']}.pdf",
         max_age=0
     )
 
@@ -1345,18 +1249,10 @@ def assistant_answer():
         return jsonify(error="Please enter a question."), 400
 
     courses = [
-        ("ADCA", "Advanced Diploma in Computer Applications", 8000, "Duration :- 1 Year"),
-        ("DCA", "Diploma in Computer Applications", 4000, "Duration :- 6 Months"),
-        ("DFA", "Diploma in Financial Accounting", 6000, "Duration :- 6 Months"),
-        ("PGDCA", "Post Graduate Diploma in Computer Applications", 15000, "Duration :- 2 Years"),
-        ("DTP", "Diploma in Desktop Publishing", 4000, "Duration :- 3 Months"),
-        ("BCC", "Basic Computer Course", 2000, "Duration :- 2 Months"),
-        ("CCA", "Certificate in Computer Applications", 8000, "Duration :- 6 Months"),
-        ("CIC", "Certificate in Information and Computer", 8000, "Duration :- 6 Months"),
-        ("CIT", "Certificate in Information Technology", 6000, "Duration :- 6 Months"),
-        ("COA", "Course in Office Automation", 6000, "Duration :- 6 Months"),
-        ("CDOE", "Course in Data Entry and Office Education", 3000, "Duration :- 3 Months"),
-        ("CCC", "Course on Computer Concepts", 12000, "Duration :- 2 Months"),
+        ("JCB Operator", "JCB Operator", 0, "Duration and fees: Contact institute"),
+        ("Car Driving", "Car Driving", 0, "Duration and fees: Contact institute"),
+        ("Arc & Argon Welder", "Arc & Argon Welder", 0, "Duration and fees: Contact institute"),
+        ("Mobile Repair Technician", "Mobile Repair Technician", 0, "Duration and fees: Contact institute"),
     ]
 
     q = question.lower()
@@ -1378,7 +1274,7 @@ def assistant_answer():
 
     if asks_courses and asks_fees and asks_all:
         lines = [
-            "BAJRANG COMPUTER INSTITUTE OF TECHNOLOGY (BCIT)",
+            "TECHNICAL TRAINING INSTITUTE SATHI (TTIS)",
             "All Courses and Fees",
             ""
         ]
@@ -1390,9 +1286,9 @@ def assistant_answer():
 
         lines.extend([
             "",
-            "Contact: +91 9708750305",
-            "Email: bcitcomputer.445@gmail.com",
-            "Registration: Emax/en/92566"
+            "Contact: +91 9123142480",
+            "Email: technicalinstitutesathi123@gmail.com",
+            "Address: Bihar West Champaran Sathi Naumi Chowk (845449)"
         ])
 
         return jsonify(answer="\n".join(lines)), 200
@@ -1418,104 +1314,38 @@ def assistant_answer():
     )
 
     system_prompt = f"""
-You are the official AI Assistant of Bajrang Computer Institute
-of Technology (BCIT).
+You are the official AI Assistant of Technical Training Institute Sathi
+of Technology (TTIS).
 
 Help students with courses, fees, admission, documents, syllabus,
 computer topics and student support.
 
 INSTITUTE ADDRESS AND LOCATION:
-Institute Name: Bajrang Computer Institute of Technology (BCIT).
-Official Address: West champaran Bihar Station Road Sathi Naumi Chowk.
-Landmark: In front of Middle School Sathi.
+Institute Name: Technical Training Institute Sathi (TTIS).
+Official Address: Bihar West Champaran Sathi Naumi Chowk (845449).
+Landmark: In front of Sathi State Bank of India, Naumi Chowk.
 City: Sathi.
 When students ask about institute address, location, directions,
 or how to reach the institute, provide the official address clearly.
 Never provide a generic response when the official address is available.
 Never invent or guess any address or landmark.
 
-OFFICIAL COURSES AND FEES:
-BCIT offers the following 12 official courses with exact fees:
-
-1. BCC - Basic Computer Course - INR 2000.
-2. CCA - Certificate in Computer Applications - INR 8000.
-3. CIC - Certificate in Information and Computer - INR 8000.
-4. CIT - Certificate in Information Technology - INR 6000.
-5. COA - Course in Office Automation - INR 6000.
-6. CDOE - Course in Data Entry and Office Education - INR 3000.
-7. CCC - Course on Computer Concepts - INR 12000.
-8. DCA - Diploma in Computer Applications - INR 4000.
-9. ADCA - Advanced Diploma in Computer Applications - INR 8000.
-10. PGDCA - Post Graduate Diploma in Computer Applications - INR 15000.
-11. DFA - Diploma in Financial Accounting - INR 6000.
-12. DTP - Diploma in Desktop Publishing - INR 4000.
-
-IMPORTANT COURSE RULES:
-Always use these exact 12 course names and fees.
-Never use old or incorrect course fees.
-When a student asks for all courses or course fees, provide
-all 12 courses with their full names and exact fees.
-When a student asks about one particular course, explain
-its full name and correct fee.
-COA and DTP are the official course codes. Never use CCOA or DTTP.
+OFFICIAL COURSES:
+Only these four courses are offered: JCB Operator, Car Driving,
+Arc & Argon Welder, and Mobile Repair Technician.
+Do not mention any courses other than these four or invent course fees/durations.
+Ask students to contact the institute for current fees and duration.
 
 CAREER GUIDANCE AND FUTURE SCOPE:
 When students ask about future scope, career opportunities,
 job opportunities, employment or career options, give detailed
 course-specific guidance.
 
-Explain the future scope of all 12 courses separately
-when the student asks about the future scope of BCIT courses.
-
-BCC - Basic Computer Course: Explain basic computer operation,
-computer operator, office assistant, basic data entry and
-digital literacy-related opportunities.
-
-CCA - Certificate in Computer Applications: Explain office
-assistant, computer operator, documentation assistant,
-data entry and computer application-related opportunities.
-
-CIC - Certificate in Information and Computer: Explain
-computer operations, IT support assistant, office computing
-and information technology-related entry-level opportunities.
-
-CIT - Certificate in Information Technology: Explain IT support
-assistant, computer technician trainee, computer operator
-and basic technical support opportunities.
-
-COA - Course in Office Automation: Explain office assistant,
-documentation operator, computer operator, spreadsheet operator
-and administrative support opportunities.
-
-CDOE - Course in Data Entry and Office Education: Explain
-data entry operator, back-office assistant, documentation
-assistant and office data management opportunities.
-
-CCC - Course on Computer Concepts: Explain computer operator,
-office assistant, digital services assistant and basic computer
-application-related opportunities.
-
-DCA - Diploma in Computer Applications: Explain computer
-operator, office executive, data management assistant,
-computer application assistant and IT support-related opportunities.
-
-ADCA - Advanced Diploma in Computer Applications: Explain
-advanced office work, computer application assistant,
-IT support, documentation and computer training assistant
-opportunities, depending on skills and qualifications.
-
-PGDCA - Post Graduate Diploma in Computer Applications:
-Explain advanced computer applications, software support,
-database-related entry-level work, IT support and further
-technical learning opportunities.
-
-DFA - Diploma in Financial Accounting: Explain accounts assistant,
-billing executive, junior accountant, Tally operator, GST
-assistant and bookkeeping-related opportunities.
-
-DTP - Diploma in Desktop Publishing: Explain DTP operator,
-page layout assistant, graphic design trainee, printing press
-operator and freelance design opportunities.
+Course-specific guidance:
+- JCB Operator: explain safe construction-equipment operation, site procedures and machine handling.
+- Car Driving: explain road safety, traffic rules and professional driving pathways.
+- Arc & Argon Welder: explain welding safety, fabrication and workshop pathways.
+- Mobile Repair Technician: explain phone diagnostics, hardware repair and service-centre/self-employment pathways.
 
 For each course, explain relevant skills, possible job roles,
 private-sector opportunities, self-employment or freelancing
@@ -1533,9 +1363,9 @@ fees, payment status, student profile and general institute support.
 Never claim admission or payment is verified without confirmation.
 
 CONTACT INFORMATION:
-Phone: +91 9708750305.
-Email: bcitcomputer.445@gmail.com.
-Registration: Emax/en/92566.
+Phone: +91 9123142480.
+Email: technicalinstitutesathi123@gmail.com.
+Address: Bihar West Champaran Sathi Naumi Chowk (845449).
 
 IMPORTANT ACCURACY RULES:
 Never invent course duration, eligibility, syllabus,
@@ -1547,22 +1377,20 @@ Reply in the same language as the student's question.
 Use simple language, clear headings and useful bullet points.
 For future scope questions, provide detailed answers instead
 of short generic summaries.
-For all-course questions, cover all 12 official courses.
+For all-course questions, cover all four official courses.
 Keep ordinary questions concise and helpful.
 
 {course_information}
 
 IMPORTANT RULES:
-- Always use these exact 12 course names and fees.
+- Only list the four official TTIS courses. Fees and durations are not provided.
 - Never provide old or incorrect fees.
-- COA and DTP are the official course codes.
-- PGDCA fee is INR 15,000.
-- If asked about all courses, provide all 12 courses and fees.
+- If asked about all courses, provide the four course names and ask students to contact TTIS for current fees and duration.
 - Never invent duration, eligibility, syllabus or certificate recognition.
 - Never claim admission or payment is verified without confirmation.
-- Contact: +91 9708750305.
-- Email: bcitcomputer.445@gmail.com.
-- Registration: Emax/en/92566.
+- Contact: +91 9123142480.
+- Email: technicalinstitutesathi123@gmail.com.
+- Address: Bihar West Champaran Sathi Naumi Chowk (845449).
 - Reply in the same language as the student.
 - Give complete and helpful answers.
 """
@@ -1824,6 +1652,8 @@ register_portal(
     storage_delete_fn=storage_delete,
     admin_activity_fn=log_admin_activity,
 )
+
+
 
 
 if __name__ == "__main__":
